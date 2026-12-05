@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="br.ufmt.campusemdia" version="1.1.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Campus em Dia</name>
+    <description>Registro colaborativo de problemas de infraestrutura no campus.</description>
+    <author>Commit de Última Hora</author>
+    <content src="index.html" />
+    <access origin="https://firestore.googleapis.com" />
+    <access origin="https://identitytoolkit.googleapis.com" />
+    <access origin="https://securetoken.googleapis.com" />
+    <access origin="https://*.tile.openstreetmap.org" />
+    <preference name="AndroidXEnabled" value="true" />
+    <preference name="Fullscreen" value="false" />
+    <preference name="Orientation" value="portrait" />
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="BackupWebStorage" value="none" />
+    <preference name="SplashScreenDelay" value="0" />
+    <icon src="res/icon.png" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="geo:*" />
+</widget>

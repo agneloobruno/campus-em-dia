@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isVerifiedUfmtStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && (request.auth.token.email.endsWith('@sou.ufmt.br')
+          || request.auth.token.email.endsWith('@ic.ufmt.br'));
+    }
+
+    match /ocorrencias/{documento} {
+      // Todos os estudantes verificados podem consultar o mapa coletivo.
+      allow read: if isVerifiedUfmtStudent();
+
+      // O autor precisa ser o mesmo usuário identificado pelo token.
+      allow create: if isVerifiedUfmtStudent()
+        && request.resource.data.createdByUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.category is string
+        && request.resource.data.description is string;
+
+      allow update, delete: if false;
+    }
+  }
+}

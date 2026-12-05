@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="msapplication-tap-highlight" content="no">
+  <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: https://firestore.googleapis.com; img-src 'self' data: content: blob: https://*.tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com">
+  <meta name="theme-color" content="#242379">
+  <title>Campus em Dia</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <div id="splash" class="splash" aria-label="Carregando">
+    <img class="splash-logo" src="img/ufmt-horizontal-branco.png" alt="Universidade Federal de Mato Grosso">
+    <strong>Campus em Dia</strong>
+    <span>Cuidar do campus é trabalho de todos.</span>
+  </div>
+
+  <div id="authScreen" class="auth-screen is-hidden">
+    <section class="auth-card">
+      <img class="auth-logo" src="img/ufmt-horizontal.png" alt="Universidade Federal de Mato Grosso">
+      <span class="eyebrow eyebrow--dark">CAMPUS EM DIA</span>
+      <h1 id="authTitle">Entrar</h1>
+      <p id="authSubtitle">Use sua conta acadêmica para acessar as ocorrências da comunidade.</p>
+      <div id="authConfigNotice" class="notice is-hidden"></div>
+      <div id="authError" class="auth-error is-hidden" role="alert"></div>
+
+      <form id="loginForm" class="auth-form">
+        <label for="loginEmail">E-mail institucional</label>
+        <input id="loginEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@sou.ufmt.br ou nome@ic.ufmt.br" required>
+        <label for="loginPassword">Senha</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Sua senha" required>
+        <button id="loginButton" class="button button--primary button--block" type="submit">Entrar</button>
+        <button class="auth-switch" type="button" data-auth-mode="signup">Ainda não tenho uma conta</button>
+      </form>
+
+      <form id="signupForm" class="auth-form is-hidden">
+        <label for="signupEmail">E-mail institucional</label>
+        <input id="signupEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@sou.ufmt.br ou nome@ic.ufmt.br" required>
+        <label for="signupPassword">Criar senha</label>
+        <input id="signupPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo de 6 caracteres" required>
+        <label for="signupPasswordConfirm">Confirmar senha</label>
+        <input id="signupPasswordConfirm" type="password" autocomplete="new-password" minlength="6" placeholder="Repita a senha" required>
+        <button id="signupButton" class="button button--primary button--block" type="submit">Criar conta</button>
+        <button class="auth-switch" type="button" data-auth-mode="login">Já tenho uma conta</button>
+      </form>
+
+      <div id="verificationPanel" class="verification-panel is-hidden">
+        <span class="verification-icon">✉</span>
+        <h2>Verifique seu e-mail</h2>
+        <p>Enviamos uma mensagem para <strong id="verificationEmail"></strong>. Abra o link recebido antes de continuar.</p>
+        <button id="checkVerificationButton" class="button button--primary button--block" type="button">Já verifiquei meu e-mail</button>
+        <button id="resendVerificationButton" class="auth-switch" type="button">Reenviar mensagem</button>
+        <button class="auth-switch auth-switch--muted" type="button" data-auth-logout>Usar outra conta</button>
+      </div>
+
+      <div class="auth-domain-note"><strong>@sou.ufmt.br · @ic.ufmt.br</strong><span>Acesso para estudantes e docentes autorizados da UFMT.</span></div>
+      <button class="auth-setup-link" type="button" data-open-settings>Configurar Firebase</button>
+    </section>
+  </div>
+
+  <div id="app" class="app is-hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img class="ufmt-logo" src="img/ufmt-horizontal.png" alt="UFMT">
+        <div class="brand-title"><strong>Campus em Dia</strong><small id="pageSubtitle">Visão geral</small></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="accountButton" class="icon-button account-button" type="button" aria-label="Minha conta">●</button>
+        <button id="settingsButton" class="icon-button" type="button" aria-label="Abrir configurações">⚙</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="page-home" class="page is-active" data-page="home">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="eyebrow">UFMT COLABORATIVA</span>
+            <h1>Viu um problema no campus?</h1>
+            <p>Registre em poucos passos e ajude a tornar os espaços melhores para todos.</p>
+            <button class="button button--light" type="button" data-go="new">Registrar ocorrência <span>→</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true"><span>⌖</span></div>
+        </div>
+
+        <div class="connection-bar">
+          <span id="connectionDot" class="connection-dot"></span>
+          <span id="connectionText">Verificando conexão…</span>
+          <span id="deviceText" class="connection-device"></span>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow eyebrow--dark">SEUS REGISTROS</span><h2>Resumo</h2></div></div>
+        <div class="stats-grid">
+          <article class="stat-card stat-card--green"><span class="stat-icon">▤</span><strong id="totalCount">0</strong><small>Total</small></article>
+          <article class="stat-card stat-card--amber"><span class="stat-icon">◷</span><strong id="pendingCount">0</strong><small>Não enviados</small></article>
+          <article class="stat-card stat-card--blue"><span class="stat-icon">☁</span><strong id="syncedCount">0</strong><small>Compartilhados</small></article>
+        </div>
+
+        <div class="section-heading section-heading--row"><div><span class="eyebrow eyebrow--dark">ATIVIDADE RECENTE</span><h2>Últimas ocorrências</h2></div><button class="text-button" type="button" data-go="local">Ver todas</button></div>
+        <div id="recentList" class="card-list"></div>
+      </section>
+
+      <section id="page-new" class="page" data-page="new">
+        <div class="page-intro"><span class="eyebrow eyebrow--dark">NOVA OCORRÊNCIA</span><h1>O que você encontrou?</h1><p>Preencha as informações essenciais. Você poderá guardar localmente e compartilhar com a comunidade.</p></div>
+        <form id="incidentForm" novalidate>
+          <div class="form-card">
+            <label for="title">Título <span>*</span></label>
+            <input id="title" name="title" maxlength="70" placeholder="Ex.: Lâmpada queimada no corredor" required>
+
+            <label for="category">Categoria <span>*</span></label>
+            <select id="category" name="category" required>
+              <option value="">Selecione uma categoria</option>
+              <option>Iluminação</option><option>Limpeza</option><option>Acessibilidade</option>
+              <option>Vazamento</option><option>Mobiliário</option><option>Segurança</option><option>Outro</option>
+            </select>
+
+            <label for="description">Descrição <span>*</span></label>
+            <textarea id="description" name="description" maxlength="500" rows="4" placeholder="Descreva o problema e dê uma referência do local." required></textarea>
+            <div class="field-footer"><small>Seja objetivo e não inclua dados pessoais.</small><small id="descriptionCount">0/500</small></div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-card-title"><span class="feature-icon">⌖</span><div><strong>Localização</strong><small>Use o GPS ou informe uma referência</small></div></div>
+            <button id="locationButton" class="action-row" type="button"><span>◎</span><div><strong>Usar minha localização</strong><small id="locationStatus">Nenhuma coordenada capturada</small></div><b>›</b></button>
+            <label for="place">Referência do local</label>
+            <input id="place" name="place" maxlength="100" placeholder="Ex.: Bloco de Computação, 1º andar">
+          </div>
+
+          <div class="form-card">
+            <div class="form-card-title"><span class="feature-icon">▣</span><div><strong>Foto</strong><small>Ajude a identificar o problema</small></div></div>
+            <div id="photoPreview" class="photo-preview is-empty"><span>▧</span><small>Nenhuma foto adicionada</small></div>
+            <div class="button-row"><button id="cameraButton" class="button button--outline" type="button">Abrir câmera</button><button id="galleryButton" class="button button--ghost" type="button">Galeria</button></div>
+          </div>
+
+          <label class="share-option"><input id="shareRemote" type="checkbox" checked><span class="checkmark">✓</span><span><strong>Compartilhar com a comunidade</strong><small>Envia ao Firestore quando houver conexão e configuração.</small></span></label>
+          <button id="saveButton" class="button button--primary button--block" type="submit">Salvar ocorrência</button>
+        </form>
+      </section>
+
+      <section id="page-local" class="page" data-page="local">
+        <div class="page-intro"><span class="eyebrow eyebrow--dark">CAMPUS CUIABÁ</span><h1>Mapa de ocorrências</h1><p>Acompanhe no mapa os registros compartilhados por todos os usuários do Campus em Dia.</p></div>
+        <div id="mapNotice" class="notice is-hidden"></div>
+        <div class="map-card">
+          <div id="campusMap" aria-label="Mapa de ocorrências da UFMT"></div>
+          <div class="map-overlay"><span class="connection-dot is-online"></span><strong id="mapStatus">Carregando ocorrências…</strong></div>
+          <button id="recenterMapButton" class="map-recenter" type="button" aria-label="Centralizar no campus">◎</button>
+        </div>
+        <div class="map-actions">
+          <span><strong id="mapCount">0</strong> ocorrências com localização</span>
+          <button id="refreshMapButton" class="text-button" type="button">↻ Atualizar mapa</button>
+        </div>
+        <div id="mapIncidentList" class="map-incident-list"></div>
+
+        <div class="section-heading section-heading--row local-heading"><div><span class="eyebrow eyebrow--dark">NO APARELHO</span><h2>Seus registros locais</h2></div><button id="syncButton" class="button button--compact" type="button">↑ Sincronizar</button></div>
+        <label class="search-box local-search"><span>⌕</span><input id="localSearch" type="search" placeholder="Buscar nos registros locais"></label>
+        <div id="localList" class="card-list"></div>
+      </section>
+
+      <section id="page-community" class="page" data-page="community">
+        <div class="page-intro"><span class="eyebrow eyebrow--dark">FIRESTORE</span><h1>Comunidade</h1><p>Ocorrências compartilhadas remotamente pelos usuários do aplicativo.</p></div>
+        <div id="remoteNotice" class="notice is-hidden"></div>
+        <div class="toolbar"><label class="search-box"><span>⌕</span><input id="remoteSearch" type="search" placeholder="Buscar na comunidade"></label><button id="refreshRemoteButton" class="icon-button icon-button--border" type="button" aria-label="Atualizar">↻</button></div>
+        <div id="remoteLoading" class="loading is-hidden"><span></span> Buscando no Firestore…</div>
+        <div id="remoteList" class="card-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button class="nav-item is-active" type="button" data-go="home"><span>⌂</span><small>Início</small></button>
+      <button class="nav-item" type="button" data-go="new"><span class="nav-add">＋</span><small>Registrar</small></button>
+      <button class="nav-item" type="button" data-go="local"><span>⌖</span><small>Mapa</small></button>
+      <button class="nav-item" type="button" data-go="community"><span>♧</span><small>Comunidade</small></button>
+    </nav>
+  </div>
+
+  <div id="settingsModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header"><div><span class="eyebrow eyebrow--dark">CONFIGURAÇÃO REMOTA</span><h2 id="settingsTitle">Conectar ao Firestore</h2></div><button class="icon-button" type="button" data-close-modal>×</button></div>
+      <p class="modal-copy">Estes valores ficam incorporados ao APK quando preenchidos em <code>www/js/firebase-config.js</code>. A chave é obrigatória para o login.</p>
+      <label for="projectId">ID do projeto</label>
+      <input id="projectId" placeholder="meu-projeto-firebase">
+      <label for="apiKey">Web API Key <span>*</span></label>
+      <input id="apiKey" type="password" placeholder="AIza…">
+      <div class="info-box"><strong>Para a demonstração</strong><span>Crie o banco Firestore e permita leitura e escrita temporariamente nas regras. Consulte o README do projeto.</span></div>
+      <button id="saveSettingsButton" class="button button--primary button--block" type="button">Salvar configuração</button>
+      <div class="about-device"><span>Dispositivo</span><strong id="deviceDetails">Navegador</strong></div>
+    </section>
+  </div>
+
+  <div id="accountModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <div class="modal-backdrop" data-close-account></div>
+    <section class="modal-sheet account-sheet">
+      <div class="modal-handle"></div>
+      <div class="account-avatar">●</div>
+      <span class="eyebrow eyebrow--dark">CONTA ACADÊMICA</span>
+      <h2 id="accountTitle">Sessão ativa</h2>
+      <strong id="accountEmail" class="account-email"></strong>
+      <span class="verified-badge">✓ E-mail verificado</span>
+      <button id="logoutButton" class="button button--outline button--block" type="button">Sair da conta</button>
+      <button class="auth-switch" type="button" data-close-account>Fechar</button>
+    </section>
+  </div>
+
+  <div id="detailModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-backdrop" data-close-detail></div>
+    <section class="modal-sheet modal-sheet--detail">
+      <div class="modal-handle"></div>
+      <button class="detail-close icon-button" type="button" data-close-detail>×</button>
+      <div id="detailContent"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="cordova.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/firebase-config.local.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

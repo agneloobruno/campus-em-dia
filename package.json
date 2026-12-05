@@ -1,0 +1,55 @@
+{
+  "name": "br.ufmt.campusemdia",
+  "displayName": "Campus em Dia",
+  "version": "1.1.1",
+  "description": "MVP Cordova para registro colaborativo de problemas de infraestrutura no campus.",
+  "main": "index.js",
+  "scripts": {
+    "start": "cordova serve",
+    "android": "cordova run android",
+    "build": "cordova build android",
+    "build:release": "cordova build android --release",
+    "requirements": "cordova requirements android",
+    "test": "node tests/validate-project.js"
+  },
+  "keywords": [
+    "ecosystem:cordova"
+  ],
+  "author": "Commit de Última Hora",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "cordova": "^13.0.0",
+    "cordova-android": "^15.1.0",
+    "cordova-plugin-camera": "^8.0.0",
+    "cordova-plugin-device": "^3.0.0",
+    "cordova-plugin-geolocation": "^5.0.0",
+    "cordova-plugin-network-information": "^3.0.0",
+    "cordova-sqlite-storage": "^7.0.0"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ],
+    "plugins": {
+      "cordova-sqlite-storage": {},
+      "cordova-plugin-camera": {
+        "ANDROIDX_CORE_VERSION": "1.6.+"
+      },
+      "cordova-plugin-geolocation": {
+        "ANDROIDX_CORE_VERSION": "1.6.+",
+        "GPS_REQUIRED": "true"
+      },
+      "cordova-plugin-network-information": {
+        "ANDROIDX_CORE_VERSION": "1.6.+",
+        "GPS_REQUIRED": "true"
+      },
+      "cordova-plugin-device": {
+        "ANDROIDX_CORE_VERSION": "1.6.+",
+        "GPS_REQUIRED": "true"
+      }
+    }
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  }
+}
