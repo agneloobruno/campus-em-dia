@@ -94,15 +94,6 @@ Portanto, a arquitetura é híbrida: relacional no aparelho e documental na nuve
 
 Biblioteca web adicional: `leaflet` 1.9.4 (licença BSD-2-Clause), empacotada localmente em `www/vendor/leaflet`. As imagens de mapa são carregadas do OpenStreetMap e exigem internet.
 
-## Roteiro curto para o vídeo
-
-1. Apresente a proposta e a tela inicial.
-2. Abra **Registrar**, capture GPS e foto, preencha e salve.
-3. Mostre o registro em **Mapa**, feche/reabra o app e comprove a persistência SQLite.
-4. Toque em **Sincronizar** ou salve com compartilhamento ativo.
-5. Abra **Comunidade** e mostre a listagem vinda do Firestore.
-6. Mostre a barra de conexão e, nas configurações, as informações do dispositivo.
-
 ## Observações
 
 - Fotos são reduzidas para até 900 × 900 e qualidade 45 para caber no documento do Firestore.
